@@ -1,149 +1,99 @@
 {% extends 'base.html' %}
 
-{% block title %}Login - AttendX{% endblock %}
+{% block title %}Faculty Login - AttendX{% endblock %}
+
+{% block auth_aside_title %}Run attendance from one clear dashboard.{% endblock %}
+
+{% block auth_aside_text %}Start a lecture, share an expiring QR code, and watch attendance update live. Lecture history and academic setup stay one click away.{% endblock %}
 
 {% block auth_content %}
-<!-- Dark Mode Toggle -->
-<div class="position-absolute" style="top: 20px; right: 20px; z-index: 10;">
-    <button type="button" class="btn btn-outline-secondary dark-mode-toggle" id="darkModeToggle" title="Toggle Dark Mode">
-        <i class="fas fa-moon"></i>
-    </button>
+<div class="ax-auth-head">
+    <span class="ax-auth-eyebrow"><i class="fas fa-chalkboard-teacher" aria-hidden="true"></i> Faculty workspace</span>
+    <h1>Faculty sign in</h1>
+    <p>Use your faculty account to manage lectures, QR codes, and attendance.</p>
 </div>
 
-<div class="text-center mb-4">
-    <a href="{% url 'core:home' %}" class="text-decoration-none">
-        <i class="fas fa-qrcode fa-3x text-primary mb-3"></i>
-        <h2>AttendX</h2>
-    </a>
-    <p class="text-muted">Faculty Login</p>
-</div>
-
-<form method="post" novalidate>
+<form method="post" class="ax-form" novalidate data-loading-form>
     {% csrf_token %}
-    
-    <div class="mb-3">
-        <label for="id_username" class="form-label">
-            <i class="fas fa-user me-1"></i> Username
-        </label>
-        <input type="text" 
-               name="username" 
-               id="id_username" 
-               class="form-control {% if form.username.errors %}is-invalid{% endif %}" 
+    <input type="hidden" name="next" value="{{ next }}">
+
+    <div class="ax-field">
+        <label for="id_username" class="form-label">Username</label>
+        <input type="text"
+               name="username"
+               id="id_username"
+               class="form-control {% if form.username.errors %}is-invalid{% endif %}"
                placeholder="Enter your username"
+               value="{{ form.username.value|default:'' }}"
+               autocomplete="username"
+               autocapitalize="none"
                autofocus
                required>
         {% if form.username.errors %}
-            <div class="invalid-feedback">
-                {% for error in form.username.errors %}{{ error }}{% endfor %}
-            </div>
+        <div class="invalid-feedback d-block">
+            {% for error in form.username.errors %}{{ error }}{% endfor %}
+        </div>
         {% endif %}
     </div>
-    
-    <div class="mb-3">
-        <label for="id_password" class="form-label">
-            <i class="fas fa-lock me-1"></i> Password
-        </label>
-        <div class="input-group">
-            <input type="password" 
-                   name="password" 
-                   id="id_password" 
-                   class="form-control {% if form.password.errors %}is-invalid{% endif %}" 
+
+    <div class="ax-field">
+        <label for="id_password" class="form-label">Password</label>
+        <div class="ax-password-wrap">
+            <input type="password"
+                   name="password"
+                   id="id_password"
+                   class="form-control {% if form.password.errors %}is-invalid{% endif %}"
                    placeholder="Enter your password"
+                   autocomplete="current-password"
                    required>
-            <button class="btn btn-outline-secondary" type="button" id="togglePassword">
-                <i class="fas fa-eye"></i>
+            <button type="button" class="ax-password-toggle" data-password-toggle="id_password"
+                    aria-label="Show password" aria-pressed="false">
+                <i class="fas fa-eye" aria-hidden="true"></i>
             </button>
-            {% if form.password.errors %}
-                <div class="invalid-feedback">
-                    {% for error in form.password.errors %}{{ error }}{% endfor %}
-                </div>
-            {% endif %}
         </div>
+        {% if form.password.errors %}
+        <div class="invalid-feedback d-block">
+            {% for error in form.password.errors %}{{ error }}{% endfor %}
+        </div>
+        {% endif %}
     </div>
-    
+
     {% if form.non_field_errors %}
-        <div class="alert alert-danger">
-            {% for error in form.non_field_errors %}
-                <i class="fas fa-exclamation-circle me-1"></i> {{ error }}
-            {% endfor %}
-        </div>
+    <div class="alert alert-danger mb-3" role="alert">
+        <i class="fas fa-circle-exclamation me-2" aria-hidden="true"></i>
+        {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+    </div>
     {% endif %}
-    
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div class="form-check">
+
+    <div class="ax-form-row">
+        <div class="form-check mb-0">
             <input type="checkbox" class="form-check-input" id="rememberMe" name="remember_me">
             <label class="form-check-label" for="rememberMe">Remember me</label>
         </div>
-        <a href="{% url 'accounts:forgot_password' %}" class="text-decoration-none">
-            Forgot Password?
-        </a>
+        <a href="{% url 'accounts:forgot_password' %}">Forgot password?</a>
     </div>
-    
-    <button type="submit" class="btn btn-primary w-100 mb-3">
-        <i class="fas fa-sign-in-alt me-2"></i> Login
+
+    <button type="submit" class="ax-btn ax-btn-primary ax-auth-submit" data-loading-label="Signing in…">
+        <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+        <i class="fas fa-arrow-right-to-bracket ax-submit-icon" aria-hidden="true"></i>
+        <span class="ax-submit-label">Sign in</span>
     </button>
+
+    <p class="ax-form-help">
+        <i class="fas fa-circle-info" aria-hidden="true"></i>
+        Having trouble signing in? Try <a href="{% url 'accounts:forgot_password' %}">resetting your password</a>,
+        or contact your department administrator.
+    </p>
 </form>
 
-<div class="text-center mt-4">
-    <p class="text-muted mb-3">
-        <i class="fas fa-info-circle me-1"></i>
-        Students don't need to login. Just scan the QR code!
-    </p>
-    <a href="{% url 'students:student_login' %}" class="btn btn-outline-success btn-sm">
-        <i class="fas fa-user-graduate me-1"></i> Student Login
-    </a>
-    <a href="{% url 'core:home' %}" class="btn btn-outline-secondary btn-sm ms-2">
-        <i class="fas fa-home me-1"></i> Home
-    </a>
+<div class="ax-auth-divider">Not faculty?</div>
+<div class="ax-auth-links">
+    <div class="ax-auth-link-row">
+        <a href="{% url 'students:student_login' %}"><i class="fas fa-user-graduate" aria-hidden="true"></i> Student login</a>
+        <a class="ax-link-muted" href="{% url 'core:home' %}"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to home</a>
+    </div>
+    <div class="ax-auth-link-row">
+        <a class="ax-link-muted" href="{% url 'students:portal' %}"><i class="fas fa-magnifying-glass" aria-hidden="true"></i> Check attendance without logging in</a>
+    </div>
 </div>
-
-{% endblock %}
-
-{% block extra_js %}
-<script>
-    // Toggle password visibility
-    document.getElementById('togglePassword').addEventListener('click', function() {
-        const passwordField = document.getElementById('id_password');
-        const icon = this.querySelector('i');
-        
-        if (passwordField.type === 'password') {
-            passwordField.type = 'text';
-            icon.classList.remove('fa-eye');
-            icon.classList.add('fa-eye-slash');
-        } else {
-            passwordField.type = 'password';
-            icon.classList.remove('fa-eye-slash');
-            icon.classList.add('fa-eye');
-        }
-    });
-
-    // Dark mode toggle
-    const darkModeToggle = document.getElementById('darkModeToggle');
-    const body = document.body;
-    const icon = darkModeToggle.querySelector('i');
-
-    // Check for saved preference or system preference
-    const savedMode = localStorage.getItem('attendx-dark-mode');
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-    if (savedMode === 'dark' || (!savedMode && prefersDark)) {
-        body.classList.add('dark-mode');
-        icon.classList.remove('fa-moon');
-        icon.classList.add('fa-sun');
-    }
-
-    darkModeToggle.addEventListener('click', function() {
-        body.classList.toggle('dark-mode');
-        
-        if (body.classList.contains('dark-mode')) {
-            localStorage.setItem('attendx-dark-mode', 'dark');
-            icon.classList.remove('fa-moon');
-            icon.classList.add('fa-sun');
-        } else {
-            localStorage.setItem('attendx-dark-mode', 'light');
-            icon.classList.remove('fa-sun');
-            icon.classList.add('fa-moon');
-        }
-    });
-</script>
 {% endblock %}

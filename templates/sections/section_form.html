@@ -46,8 +46,8 @@
             
             <div class="row g-3">
                 <div class="col-md-12">
-                    <label class="form-label">Branch <span class="text-danger">*</span></label>
-                    <select name="branch" class="form-select {% if form.branch.errors %}is-invalid{% endif %}" required>
+                    <label class="form-label" for="branch">Branch <span class="text-danger">*</span></label>
+                    <select name="branch" id="branch" class="form-select {% if form.branch.errors %}is-invalid{% endif %}" required>
                         <option value="">-- Select Branch --</option>
                         {% for branch in branches %}
                         <option value="{{ branch.pk }}" {% if form.branch.value == branch.pk|stringformat:"d" %}selected{% endif %}>
@@ -58,13 +58,13 @@
                     {% if form.branch.errors %}<div class="invalid-feedback">{{ form.branch.errors.0 }}</div>{% endif %}
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label">Section Name <span class="text-danger">*</span></label>
-                    <input type="text" name="name" class="form-control {% if form.name.errors %}is-invalid{% endif %}" value="{{ form.name.value|default:'' }}" required placeholder="e.g., Section A">
+                    <label class="form-label" for="name">Section Name <span class="text-danger">*</span></label>
+                    <input type="text" name="name" id="name" class="form-control {% if form.name.errors %}is-invalid{% endif %}" value="{{ form.name.value|default:'' }}" required placeholder="e.g., Section A">
                     {% if form.name.errors %}<div class="invalid-feedback">{{ form.name.errors.0 }}</div>{% endif %}
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label">Semester <span class="text-danger">*</span></label>
-                    <select name="semester" class="form-select {% if form.semester.errors %}is-invalid{% endif %}" required>
+                    <label class="form-label" for="semester">Semester <span class="text-danger">*</span></label>
+                    <select name="semester" id="semester" class="form-select {% if form.semester.errors %}is-invalid{% endif %}" required>
                         <option value="">-- Select Semester --</option>
                         {% for sem in semester_choices %}
                         <option value="{{ sem }}" {% if form.semester.value == sem %}selected{% endif %}>Semester {{ sem }}</option>

@@ -1,0 +1,24 @@
+{% with url_name=request.resolver_match.url_name %}
+{% if request.session.is_student %}
+My attendance
+{% elif url_name == 'faculty_dashboard' %}Dashboard
+{% elif url_name == 'start_lecture' %}Start lecture
+{% elif url_name == 'active_lecture' %}Active lecture
+{% elif url_name == 'lecture_list' %}Lecture history
+{% elif url_name == 'generate' %}Generate QR
+{% elif url_name == 'display' %}QR display
+{% elif url_name == 'live_attendance' %}Live attendance
+{% elif url_name == 'attendance_history' %}Attendance history
+{% elif url_name == 'assigned_subjects' %}My subjects
+{% elif url_name == 'department_list' or url_name == 'department_create' or url_name == 'department_edit' %}Departments
+{% elif url_name == 'branch_list' or url_name == 'branch_create' or url_name == 'branch_edit' %}Branches
+{% elif url_name == 'section_list' or url_name == 'section_create' or url_name == 'section_edit' %}Sections
+{% elif url_name == 'subject_list' or url_name == 'subject_create' or url_name == 'subject_edit' %}Subjects
+{% elif url_name == 'faculty_list' or url_name == 'faculty_create' or url_name == 'faculty_edit' %}Faculty
+{% elif url_name == 'assignments' or url_name == 'create_assignment' or url_name == 'delete_assignment' %}Assignments
+{% elif url_name == 'profile' %}Profile
+{% elif url_name == 'change_password' %}Change password
+{% elif url_name == 'scan_attendance' %}Attendance scan
+{% elif url_name == 'portal' %}Attendance lookup
+{% else %}Workspace{% endif %}
+{% endwith %}

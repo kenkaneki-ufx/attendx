@@ -9,7 +9,7 @@ from .base import *
 DEBUG = True
 
 # Database - Use DATABASE_URL from .env if available, fallback to SQLite
-DATABASE_URL = os.getenv('DATABASE_URL')
+DATABASE_URL = None
 if DATABASE_URL:
     # Append sslmode=require if not already present
     if 'sslmode' not in DATABASE_URL:
@@ -35,14 +35,16 @@ EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 # CORS - Allow all origins in development
 CORS_ALLOW_ALL_ORIGINS = True
 
-# Debug Toolbar (optional)
-try:
-    import debug_toolbar
-    INSTALLED_APPS += ['debug_toolbar']
-    MIDDLEWARE.insert(0, 'debug_toolbar.middleware.DebugToolbarMiddleware')
-    INTERNAL_IPS = ['127.0.0.1', 'localhost']
-except ImportError:
-    pass
+# Debug Toolbar (optional, opt-in only with DEBUG_TOOLBAR=True; off by default
+# so public pages never include development/debug UI).
+if os.getenv('DEBUG_TOOLBAR', 'False').lower() in ('true', '1', 'yes'):
+    try:
+        import debug_toolbar
+        INSTALLED_APPS += ['debug_toolbar']
+        MIDDLEWARE.insert(0, 'debug_toolbar.middleware.DebugToolbarMiddleware')
+        INTERNAL_IPS = ['127.0.0.1', 'localhost']
+    except ImportError:
+        pass
 
 # Cache - Local memory cache
 CACHES = {

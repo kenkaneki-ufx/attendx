@@ -25,6 +25,7 @@ venv/
 env/
 ENV/
 .env
+node_modules/
 
 # Django
 db.sqlite3
@@ -73,3 +74,7 @@ temp/
 # Screenshots (add actual screenshots manually)
 docs/screenshots/*
 !docs/screenshots/.gitkeep
+screenshots/
+
+# Local settings backups can contain credentials
+config/settings/*.bak

@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect
 from django.views.generic import TemplateView
 from django.contrib import messages
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.db.models import Count, Q, F
 from django.core.cache import cache
 
@@ -63,16 +64,18 @@ class StudentPortalView(TemplateView):
 
 def student_login_view(request):
     """Student login page using roll number + password."""
+    next_url = request.POST.get('next') or request.GET.get('next') or ''
     if request.session.get('is_student'):
         return redirect('students:student_dashboard')
 
     if request.method == 'POST':
         roll_number = request.POST.get('roll_number', '').strip()
         password = request.POST.get('password', '')
+        context = {'roll_number': roll_number, 'next': next_url}
 
         if not roll_number or not password:
             messages.error(request, 'Please enter both roll number and password.')
-            return render(request, 'students/login.html')
+            return render(request, 'students/login.html', context)
 
         from .models import Student
         try:
@@ -83,13 +86,21 @@ def student_login_view(request):
                 request.session['student_roll'] = student.roll_number
                 request.session['is_student'] = True
                 messages.success(request, f'Welcome back, {student.first_name}!')
+                if next_url and url_has_allowed_host_and_scheme(
+                    next_url,
+                    allowed_hosts={request.get_host()},
+                    require_https=request.is_secure(),
+                ):
+                    return redirect(next_url)
                 return redirect('students:student_dashboard')
             else:
                 messages.error(request, 'Invalid password. Please try again.')
         except Student.DoesNotExist:
             messages.error(request, f'No active student found with roll number: {roll_number}')
 
-    return render(request, 'students/login.html')
+        return render(request, 'students/login.html', context)
+
+    return render(request, 'students/login.html', {'roll_number': '', 'next': next_url})
 
 
 def student_logout_view(request):
