@@ -2,133 +2,72 @@
 
 {% block title %}Student Login - AttendX{% endblock %}
 
+{% block auth_aside_title %}Your attendance, always in view.{% endblock %}
+
+{% block auth_aside_text %}Scan the QR code shown in class to mark attendance, then check your attendance rate, subject-wise progress, and recent history from one student dashboard.{% endblock %}
+
 {% block auth_content %}
-<!-- Dark Mode Toggle -->
-<div class="position-absolute" style="top: 20px; right: 20px; z-index: 10;">
-    <button type="button" class="btn btn-outline-secondary dark-mode-toggle" id="darkModeToggle" title="Toggle Dark Mode">
-        <i class="fas fa-moon"></i>
-    </button>
+<div class="ax-auth-head">
+    <span class="ax-auth-eyebrow"><i class="fas fa-user-graduate" aria-hidden="true"></i> Student workspace</span>
+    <h1>Student sign in</h1>
+    <p>Enter your roll number and password to open your attendance dashboard.</p>
 </div>
 
-<div class="text-center mb-4">
-    <a href="{% url 'core:home' %}" class="text-decoration-none">
-        <i class="fas fa-user-graduate fa-3x text-primary mb-3"></i>
-        <h2>Student Login</h2>
-    </a>
-    <p class="text-muted">Enter your roll number and password to access your dashboard</p>
-</div>
-
-{% if messages %}
-    {% for message in messages %}
-    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-        {{ message }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-    {% endfor %}
-{% endif %}
-
-<form method="post" novalidate>
+<form method="post" class="ax-form" novalidate data-loading-form>
     {% csrf_token %}
-    
-    <div class="mb-3">
-        <label for="roll_number" class="form-label">
-            <i class="fas fa-id-card me-1"></i> Roll Number
-        </label>
-        <input type="text" 
-               name="roll_number" 
-               id="roll_number" 
-               class="form-control" 
+    <input type="hidden" name="next" value="{{ next }}">
+
+    <div class="ax-field">
+        <label for="roll_number" class="form-label">Roll number</label>
+        <input type="text"
+               name="roll_number"
+               id="roll_number"
+               class="form-control"
                placeholder="Enter your roll number"
                value="{{ roll_number|default:'' }}"
+               autocomplete="username"
+               autocapitalize="characters"
                autofocus
                required>
     </div>
-    
-    <div class="mb-3">
-        <label for="password" class="form-label">
-            <i class="fas fa-lock me-1"></i> Password
-        </label>
-        <div class="input-group">
-            <input type="password" 
-                   name="password" 
-                   id="password" 
-                   class="form-control" 
+
+    <div class="ax-field">
+        <label for="password" class="form-label">Password</label>
+        <div class="ax-password-wrap">
+            <input type="password"
+                   name="password"
+                   id="password"
+                   class="form-control"
                    placeholder="Enter your password"
+                   autocomplete="current-password"
                    required>
-            <button class="btn btn-outline-secondary" type="button" id="togglePassword">
-                <i class="fas fa-eye"></i>
+            <button type="button" class="ax-password-toggle" data-password-toggle="password"
+                    aria-label="Show password" aria-pressed="false">
+                <i class="fas fa-eye" aria-hidden="true"></i>
             </button>
         </div>
     </div>
-    
-    <button type="submit" class="btn btn-primary w-100 mb-3">
-        <i class="fas fa-sign-in-alt me-2"></i> Login
+
+    <button type="submit" class="ax-btn ax-btn-primary ax-auth-submit" data-loading-label="Signing in…">
+        <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+        <i class="fas fa-arrow-right-to-bracket ax-submit-icon" aria-hidden="true"></i>
+        <span class="ax-submit-label">Sign in</span>
     </button>
+
+    <p class="ax-form-help">
+        <i class="fas fa-circle-info" aria-hidden="true"></i>
+        Forgot your password or don't have one yet? Contact your faculty or department office to have it reset.
+    </p>
 </form>
 
-<div class="text-center mt-4">
-    <p class="text-muted mb-2">
-        <i class="fas fa-info-circle me-1"></i>
-        Don't have a password? Contact your faculty.
-    </p>
-    <a href="{% url 'students:portal' %}" class="text-decoration-none">
-        <i class="fas fa-search me-1"></i> Check attendance without login
-    </a>
-    <br>
-    <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary btn-sm mt-3">
-        <i class="fas fa-chalkboard-teacher me-1"></i> Faculty Login
-    </a>
-    <a href="{% url 'core:home' %}" class="btn btn-outline-secondary btn-sm mt-3 ms-2">
-        <i class="fas fa-home me-1"></i> Home
-    </a>
+<div class="ax-auth-divider">More options</div>
+<div class="ax-auth-links">
+    <div class="ax-auth-link-row">
+        <a href="{% url 'students:portal' %}"><i class="fas fa-magnifying-glass" aria-hidden="true"></i> Check attendance without logging in</a>
+        <a href="{% url 'accounts:login' %}"><i class="fas fa-chalkboard-teacher" aria-hidden="true"></i> Faculty login</a>
+    </div>
+    <div class="ax-auth-link-row">
+        <a class="ax-link-muted" href="{% url 'core:home' %}"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to home</a>
+    </div>
 </div>
-{% endblock %}
-
-{% block extra_js %}
-<script>
-// Toggle password visibility
-document.getElementById('togglePassword').addEventListener('click', function() {
-    const passwordField = document.getElementById('password');
-    const icon = this.querySelector('i');
-    
-    if (passwordField.type === 'password') {
-        passwordField.type = 'text';
-        icon.classList.remove('fa-eye');
-        icon.classList.add('fa-eye-slash');
-    } else {
-        passwordField.type = 'password';
-        icon.classList.remove('fa-eye-slash');
-        icon.classList.add('fa-eye');
-    }
-});
-
-// Dark mode toggle
-const darkModeToggle = document.getElementById('darkModeToggle');
-const body = document.body;
-const icon = darkModeToggle.querySelector('i');
-
-// Check for saved preference or system preference
-const savedMode = localStorage.getItem('attendx-dark-mode');
-const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-if (savedMode === 'dark' || (!savedMode && prefersDark)) {
-    body.classList.add('dark-mode');
-    icon.classList.remove('fa-moon');
-    icon.classList.add('fa-sun');
-}
-
-darkModeToggle.addEventListener('click', function() {
-    body.classList.toggle('dark-mode');
-    
-    if (body.classList.contains('dark-mode')) {
-        localStorage.setItem('attendx-dark-mode', 'dark');
-        icon.classList.remove('fa-moon');
-        icon.classList.add('fa-sun');
-    } else {
-        localStorage.setItem('attendx-dark-mode', 'light');
-        icon.classList.remove('fa-sun');
-        icon.classList.add('fa-moon');
-    }
-});
-</script>
 {% endblock %}

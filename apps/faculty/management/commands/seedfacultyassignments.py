@@ -56,16 +56,16 @@ class Command(BaseCommand):
                 
                 if created:
                     created_count += 1
-                    self.stdout.write(f'  ✅ Created: {faculty.get_full_name()} -> {subject.code} ({section.name})')
+                    self.stdout.write(f'  Created: {faculty.get_full_name()} -> {subject.code} ({section.name})')
                 else:
                     skipped_count += 1
-                    self.stdout.write(f'  ⏭️  Skipped (exists): {faculty.get_full_name()} -> {subject.code}')
+                    self.stdout.write(f'  Skipped (exists): {faculty.get_full_name()} -> {subject.code}')
                     
             except Faculty.DoesNotExist:
-                self.stdout.write(self.style.WARNING(f'  ⚠️ Faculty not found: {username}'))
+                self.stdout.write(self.style.WARNING(f'  Faculty not found: {username}'))
             except Subject.DoesNotExist:
-                self.stdout.write(self.style.WARNING(f'  ⚠️ Subject not found: {subject_code}'))
+                self.stdout.write(self.style.WARNING(f'  Subject not found: {subject_code}'))
         
         self.stdout.write(self.style.SUCCESS(
-            f'\n✅ Done! Created: {created_count}, Skipped: {skipped_count}'
+            f'\nDone! Created: {created_count}, Skipped: {skipped_count}'
         ))

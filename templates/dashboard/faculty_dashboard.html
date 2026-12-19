@@ -4,218 +4,203 @@
 {% block title %}Dashboard - AttendX{% endblock %}
 
 {% block content %}
-<!-- Welcome Section -->
-<div class="d-flex justify-content-between align-items-center mb-4 welcome-section">
+<div class="ax-page-head">
     <div>
-        <h4 class="mb-1" style="font-weight: 700; letter-spacing: -0.02em;">Welcome back, {{ user.first_name|default:user.username }}!</h4>
-        <p class="mb-0" style="color: var(--text-secondary); font-size: 0.9rem;">
-            <i class="fas fa-calendar-day me-1"></i> {{ today|date:"l, F d, Y" }}
+        <p class="ax-eyebrow">{{ today|date:"l, F d, Y" }}</p>
+        <h2 class="ax-page-heading">Welcome back, {{ user.first_name|default:user.username }}</h2>
+        <p class="ax-page-sub">
+            <i class="fas fa-calendar-day" aria-hidden="true"></i>
+            Here's your teaching and attendance overview for today.
         </p>
     </div>
-    <a href="{% url 'lectures:start_lecture' %}" class="btn btn-primary">
-        <i class="fas fa-plus me-1"></i> Start New Lecture
-    </a>
-</div>
-
-<!-- Statistics Cards -->
-<div class="row g-3 g-md-4 mb-4">
-    <div class="col-6 col-xl-3 animate-on-scroll">
-        <div class="stat-card primary" style="padding: 22px;">
-            <i class="fas fa-chalkboard stat-icon"></i>
-            <div class="d-flex align-items-center gap-3">
-                <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
-                    <i class="fas fa-chalkboard"></i>
-                </div>
-                <div>
-                    <div class="stat-value">{{ total_lectures_today }}</div>
-                    <div class="stat-label">Today's Lectures</div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-6 col-xl-3 animate-on-scroll">
-        <div class="stat-card success" style="padding: 22px;">
-            <i class="fas fa-user-check stat-icon"></i>
-            <div class="d-flex align-items-center gap-3">
-                <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
-                    <i class="fas fa-user-check"></i>
-                </div>
-                <div>
-                    <div class="stat-value">{{ present_count }}</div>
-                    <div class="stat-label">Present Today</div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-6 col-xl-3 animate-on-scroll">
-        <div class="stat-card warning" style="padding: 22px;">
-            <i class="fas fa-clock stat-icon"></i>
-            <div class="d-flex align-items-center gap-3">
-                <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
-                    <i class="fas fa-clock"></i>
-                </div>
-                <div>
-                    <div class="stat-value">{{ late_count }}</div>
-                    <div class="stat-label">Late Today</div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-6 col-xl-3 animate-on-scroll">
-        <div class="stat-card info" style="padding: 22px;">
-            <i class="fas fa-chart-line stat-icon"></i>
-            <div class="d-flex align-items-center gap-3">
-                <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
-                    <i class="fas fa-chart-line"></i>
-                </div>
-                <div>
-                    <div class="stat-value">{{ week_rate }}%</div>
-                    <div class="stat-label">Weekly Attendance Rate</div>
-                </div>
-            </div>
-        </div>
+    <div class="ax-page-actions">
+        <a href="{% url 'lectures:start_lecture' %}" class="ax-btn ax-btn-primary">
+            <i class="fas fa-circle-play" aria-hidden="true"></i> Start new lecture
+        </a>
     </div>
 </div>
 
-<!-- Active Lecture Alert -->
+<!-- Statistics -->
+<div class="ax-stats-grid">
+    <div class="ax-stat-card">
+        <div class="ax-stat-top">
+            <p class="ax-stat-label">Today's lectures</p>
+            <span class="ax-icon-tile" aria-hidden="true"><i class="fas fa-chalkboard"></i></span>
+        </div>
+        <p class="ax-stat-value">{{ total_lectures_today }}</p>
+        <p class="ax-stat-hint">{{ total_students }} active student{{ total_students|pluralize }} across today's sections</p>
+    </div>
+    <div class="ax-stat-card">
+        <div class="ax-stat-top">
+            <p class="ax-stat-label">Present today</p>
+            <span class="ax-icon-tile is-success" aria-hidden="true"><i class="fas fa-user-check"></i></span>
+        </div>
+        <p class="ax-stat-value">{{ present_count }}</p>
+        <p class="ax-stat-hint">Students marked present today</p>
+    </div>
+    <div class="ax-stat-card">
+        <div class="ax-stat-top">
+            <p class="ax-stat-label">Late today</p>
+            <span class="ax-icon-tile is-warning" aria-hidden="true"><i class="fas fa-clock"></i></span>
+        </div>
+        <p class="ax-stat-value">{{ late_count }}</p>
+        <p class="ax-stat-hint">Students marked late today</p>
+    </div>
+    <div class="ax-stat-card">
+        <div class="ax-stat-top">
+            <p class="ax-stat-label">Weekly attendance rate</p>
+            <span class="ax-icon-tile is-info" aria-hidden="true"><i class="fas fa-chart-line"></i></span>
+        </div>
+        <p class="ax-stat-value">{{ week_rate }}%</p>
+        <p class="ax-stat-hint">Present rate for this week so far</p>
+    </div>
+</div>
+
 {% if active_lecture %}
-<div class="alert alert-success d-flex align-items-center mb-4 animate-on-scroll" role="alert" style="border-radius: var(--radius-md); padding: 16px 20px;">
-    <div style="width: 40px; height: 40px; border-radius: 10px; background: var(--success-gradient); display: flex; align-items: center; justify-content: center; color: white; font-size: 1rem; flex-shrink: 0;">
-        <i class="fas fa-broadcast-tower"></i>
+<!-- Active lecture callout -->
+<section class="ax-active-banner" aria-labelledby="active-lecture-title">
+    <span class="ax-active-banner-icon" aria-hidden="true"><i class="fas fa-broadcast-tower"></i></span>
+    <div class="ax-active-banner-copy">
+        <h2 id="active-lecture-title">Active lecture · {{ active_lecture.subject.code }} — {{ active_lecture.subject.name }}</h2>
+        <p>
+            {{ active_lecture.section.name }} · Period {{ active_lecture.lecture_number }} ·
+            {{ active_lecture.start_time|date:"g:i A" }} – {{ active_lecture.end_time|date:"g:i A" }}
+        </p>
     </div>
-    <div class="flex-grow-1 ms-3">
-        <strong>Active Lecture:</strong> {{ active_lecture.subject.code }} - {{ active_lecture.subject.name }}
-        ({{ active_lecture.section.name }})
+    <div class="ax-active-banner-actions">
+        <a href="{% url 'lectures:active_lecture' active_lecture.pk %}" class="ax-btn ax-btn-sm ax-btn-primary">
+            <i class="fas fa-arrow-right" aria-hidden="true"></i> Open lecture
+        </a>
+        <a href="{% url 'qr_codes:generate' %}" class="ax-btn ax-btn-sm ax-btn-outline">
+            <i class="fas fa-qrcode" aria-hidden="true"></i> Show QR code
+        </a>
+        <a href="{% url 'attendance:live_attendance' %}" class="ax-btn ax-btn-sm ax-btn-outline">
+            <i class="fas fa-users-viewfinder" aria-hidden="true"></i> Live attendance
+        </a>
     </div>
-    <a href="{% url 'qr_codes:generate' %}" class="btn btn-success btn-sm">
-        <i class="fas fa-qrcode me-1"></i> Show QR Code
-    </a>
-</div>
+</section>
 {% endif %}
 
-<div class="row g-4">
-    <!-- Today's Lectures -->
-    <div class="col-lg-8">
-        <div class="card animate-on-scroll">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h5 class="mb-0" style="font-weight: 600; font-size: 0.95rem;">
-                    <i class="fas fa-calendar-alt me-2"></i> Today's Schedule
-                </h5>
-                <a href="{% url 'lectures:lecture_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+<div class="ax-grid-main">
+    <div class="ax-stack">
+        <!-- Today's schedule -->
+        <section class="ax-panel" aria-labelledby="schedule-title">
+            <div class="ax-panel-head">
+                <h2 id="schedule-title"><i class="fas fa-calendar-day" aria-hidden="true"></i> Today's schedule</h2>
+                <a href="{% url 'lectures:lecture_list' %}" class="ax-btn ax-btn-sm ax-btn-outline">View history</a>
             </div>
-            <div class="card-body">
+            <div class="ax-panel-body">
                 {% if todays_lectures %}
-                <div class="lecture-timeline">
+                <div class="ax-schedule-list">
                     {% for lecture in todays_lectures %}
-                    <div class="lecture-item {% if lecture.status == 'IN_PROGRESS' %}active{% elif lecture.status == 'COMPLETED' %}completed{% endif %}">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div>
-                                <h6 class="mb-1" style="font-weight: 600; font-size: 0.92rem;">{{ lecture.subject.code }} - {{ lecture.subject.name }}</h6>
-                                <p class="mb-1" style="color: var(--text-secondary); font-size: 0.85rem;">
-                                    <i class="fas fa-users me-1"></i> {{ lecture.section.name }}
-                                    <span class="mx-2" style="color: var(--border-color);">|</span>
-                                    <i class="fas fa-clock me-1"></i> Period {{ lecture.lecture_number }}
-                                </p>
-                                <small style="color: var(--text-muted); font-size: 0.8rem;">
-                                    {{ lecture.start_time|date:"g:i A" }} - {{ lecture.end_time|date:"g:i A" }}
-                                </small>
+                    <article class="ax-schedule-item {% if lecture.status == 'IN_PROGRESS' %}is-live{% endif %}">
+                        <div class="ax-schedule-main">
+                            <div class="ax-schedule-time">
+                                {{ lecture.start_time|date:"g:i A" }}<br>{{ lecture.end_time|date:"g:i A" }}
                             </div>
-                            <span class="status-badge status-{{ lecture.status|lower }}">
-                                {% if lecture.status == 'IN_PROGRESS' %}In Progress
-                                {% elif lecture.status == 'COMPLETED' %}Completed
-                                {% else %}Scheduled{% endif %}
-                            </span>
+                            <div class="ax-schedule-info">
+                                <h3>{{ lecture.subject.code }} — {{ lecture.subject.name }}</h3>
+                                <p class="ax-schedule-meta">
+                                    <span><i class="fas fa-users" aria-hidden="true"></i> {{ lecture.section.name }}</span>
+                                    <span><i class="fas fa-clock" aria-hidden="true"></i> Period {{ lecture.lecture_number }}</span>
+                                </p>
+                            </div>
                         </div>
-                    </div>
+                        <div class="ax-schedule-side">
+                            {% if lecture.status == 'IN_PROGRESS' %}
+                                <span class="ax-badge ax-badge-success"><i class="fas fa-circle" style="font-size: 0.45rem;" aria-hidden="true"></i> In progress</span>
+                                <a href="{% url 'lectures:active_lecture' lecture.pk %}" class="ax-btn ax-btn-sm ax-btn-soft">Open</a>
+                            {% elif lecture.status == 'COMPLETED' %}
+                                <span class="ax-badge ax-badge-neutral"><i class="fas fa-check" aria-hidden="true"></i> Completed</span>
+                            {% elif lecture.status == 'CANCELLED' %}
+                                <span class="ax-badge ax-badge-danger"><i class="fas fa-xmark" aria-hidden="true"></i> Cancelled</span>
+                            {% else %}
+                                <span class="ax-badge ax-badge-primary"><i class="fas fa-clock" aria-hidden="true"></i> Scheduled</span>
+                            {% endif %}
+                        </div>
+                    </article>
                     {% endfor %}
                 </div>
                 {% else %}
-                <div class="text-center py-4" style="color: var(--text-muted);">
-                    <i class="fas fa-calendar-times fa-3x mb-3" style="opacity: 0.3;"></i>
-                    <p style="font-size: 0.9rem;">No lectures scheduled for today</p>
-                    <a href="{% url 'lectures:start_lecture' %}" class="btn btn-primary btn-sm mt-2">
-                        <i class="fas fa-plus me-1"></i> Start a Lecture
-                    </a>
+                <div class="ax-empty">
+                    <i class="fas fa-calendar-xmark" aria-hidden="true"></i>
+                    <p>No lectures scheduled for today</p>
+                    <small>Start a lecture to generate its QR code and open attendance.</small>
+                    <div style="margin-top: 14px;">
+                        <a href="{% url 'lectures:start_lecture' %}" class="ax-btn ax-btn-primary ax-btn-sm">
+                            <i class="fas fa-circle-play" aria-hidden="true"></i> Start a lecture
+                        </a>
+                    </div>
                 </div>
                 {% endif %}
             </div>
-        </div>
+        </section>
     </div>
 
-    <!-- Quick Actions -->
-    <div class="col-lg-4">
-        <div class="card mb-4 animate-on-scroll">
-            <div class="card-header">
-                <h5 class="mb-0" style="font-weight: 600; font-size: 0.95rem;">
-                    <i class="fas fa-bolt me-2"></i> Quick Actions
-                </h5>
+    <div class="ax-stack">
+        <!-- Quick actions -->
+        <section class="ax-panel" aria-labelledby="quick-actions-title">
+            <div class="ax-panel-head">
+                <h2 id="quick-actions-title"><i class="fas fa-bolt" aria-hidden="true"></i> Quick actions</h2>
             </div>
-            <div class="card-body">
-                <div class="row g-3">
-                    <div class="col-6">
-                        <a href="{% url 'lectures:start_lecture' %}" class="quick-action-btn">
-                            <i class="fas fa-play-circle" style="color: var(--primary-color);"></i>
-                            <span>Start Lecture</span>
-                        </a>
-                    </div>
-                    <div class="col-6">
-                        <a href="{% url 'qr_codes:generate' %}" class="quick-action-btn">
-                            <i class="fas fa-qrcode" style="color: var(--success-color);"></i>
-                            <span>Generate QR</span>
-                        </a>
-                    </div>
-                    <div class="col-6">
-                        <a href="{% url 'attendance:live_attendance' %}" class="quick-action-btn">
-                            <i class="fas fa-users" style="color: var(--info-color);"></i>
-                            <span>Live Attendance</span>
-                        </a>
-                    </div>
-                    <div class="col-6">
-                        <a href="{% url 'subjects:assigned_subjects' %}" class="quick-action-btn">
-                            <i class="fas fa-book" style="color: var(--secondary-color);"></i>
-                            <span>My Subjects</span>
-                        </a>
-                    </div>
-                    <div class="col-6">
-                        <a href="{% url 'accounts:profile' %}" class="quick-action-btn">
-                            <i class="fas fa-user-circle" style="color: var(--danger-color);"></i>
-                            <span>Profile</span>
-                        </a>
-                    </div>
+            <div class="ax-panel-body">
+                <div class="ax-quick-grid">
+                    <a href="{% url 'lectures:start_lecture' %}" class="ax-quick-link">
+                        <i class="fas fa-circle-play" aria-hidden="true"></i><span>Start lecture</span>
+                    </a>
+                    <a href="{% url 'qr_codes:generate' %}" class="ax-quick-link">
+                        <i class="fas fa-qrcode" aria-hidden="true"></i><span>Generate QR</span>
+                    </a>
+                    <a href="{% url 'attendance:live_attendance' %}" class="ax-quick-link">
+                        <i class="fas fa-users-viewfinder" aria-hidden="true"></i><span>Live attendance</span>
+                    </a>
+                    <a href="{% url 'subjects:assigned_subjects' %}" class="ax-quick-link">
+                        <i class="fas fa-book-open" aria-hidden="true"></i><span>My subjects</span>
+                    </a>
+                    <a href="{% url 'lectures:lecture_list' %}" class="ax-quick-link">
+                        <i class="fas fa-clock-rotate-left" aria-hidden="true"></i><span>Lecture history</span>
+                    </a>
+                    <a href="{% url 'attendance:attendance_history' %}" class="ax-quick-link">
+                        <i class="fas fa-chart-column" aria-hidden="true"></i><span>Attendance history</span>
+                    </a>
+                    <a href="{% url 'accounts:profile' %}" class="ax-quick-link">
+                        <i class="fas fa-user" aria-hidden="true"></i><span>Profile</span>
+                    </a>
+                    <a href="{% url 'accounts:change_password' %}" class="ax-quick-link">
+                        <i class="fas fa-key" aria-hidden="true"></i><span>Change password</span>
+                    </a>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <!-- System Info -->
-        <div class="card animate-on-scroll">
-            <div class="card-body text-center" style="padding: 24px;">
-                <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(99,102,241,0.1); display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; font-size: 1.2rem; color: var(--primary-color);">
-                    <i class="fas fa-qrcode"></i>
-                </div>
-                <h6 style="font-weight: 600; font-size: 0.92rem;">AttendX v1.0.0</h6>
-                <p style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 0;">QR Code Attendance System</p>
+        <!-- Weekly overview -->
+        <section class="ax-panel" aria-labelledby="weekly-title">
+            <div class="ax-panel-head">
+                <h2 id="weekly-title"><i class="fas fa-chart-simple" aria-hidden="true"></i> Weekly overview</h2>
             </div>
-        </div>
+            <div class="ax-panel-body">
+                <div class="ax-meter">
+                    <div class="ax-meter-head">
+                        <strong>{{ week_rate }}%</strong>
+                        <span>attendance this week</span>
+                    </div>
+                    <div class="ax-meter-bar" role="progressbar" aria-label="Weekly attendance rate" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ week_rate }}">
+                        <span style="width: {{ week_rate }}%;"></span>
+                    </div>
+                </div>
+                {% if active_lecture %}
+                <p class="ax-form-help" style="margin-top: 16px;">
+                    <i class="fas fa-circle-info" aria-hidden="true"></i>
+                    A lecture is in progress. Attendance updates automatically on the live page.
+                </p>
+                {% else %}
+                <p class="ax-form-help" style="margin-top: 16px;">
+                    <i class="fas fa-circle-info" aria-hidden="true"></i>
+                    Weekly rate is based on attendance records for lectures you have held this week.
+                </p>
+                {% endif %}
+            </div>
+        </section>
     </div>
 </div>
-
-<script>
-// Scroll animations
-document.addEventListener('DOMContentLoaded', function() {
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry, index) => {
-            if (entry.isIntersecting) {
-                setTimeout(() => {
-                    entry.target.classList.add('animated');
-                }, index * 80);
-                observer.unobserve(entry.target);
-            }
-        });
-    }, { threshold: 0.1 });
-    
-    document.querySelectorAll('.animate-on-scroll').forEach(el => {
-        observer.observe(el);
-    });
-});
-</script>
 {% endblock %}

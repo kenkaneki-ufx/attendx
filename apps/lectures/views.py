@@ -15,9 +15,13 @@ class StartLectureView(LoginRequiredMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         user = self.request.user
         from apps.faculty.models import FacultySubjectAssignment
-        context['assignments'] = FacultySubjectAssignment.objects.filter(
+        assignments = list(FacultySubjectAssignment.objects.filter(
             faculty=user, is_active=True
-        ).select_related('subject', 'section')
+        ).select_related('subject', 'section').order_by('subject__code'))
+        context['assignments'] = assignments
+        # Unique sections for this faculty (avoids repeating the same section per subject).
+        sections = {a.section_id: a.section for a in assignments}
+        context['sections'] = sorted(sections.values(), key=lambda s: s.name)
         return context
 
     def post(self, request, *args, **kwargs):

@@ -1,0 +1,17 @@
+# Netlify build + deploy config for AttendX
+[build]
+  # Netlify Drop runs the command below to produce the staticfiles directory
+  command = "python manage.py collectstatic --noinput"
+  publish = "staticfiles"
+  # Only static assets are served; Django views need a WSGI server on a backend platform
+
+[dev]
+  command = "python manage.py runserver 127.0.0.1:8765"
+  publish = "staticfiles"
+
+[[redirects]]
+  # Django admin (if you ever expose it) or any API paths that must not fall through
+  from = "/static/*"
+  to = "/static/:splat"
+  status = 200
+  force = true

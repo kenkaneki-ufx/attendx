@@ -1,264 +1,105 @@
 {% extends 'base.html' %}
 
-{% block title %}Student Portal - AttendX{% endblock %}
+{% block title %}Check Attendance - AttendX{% endblock %}
 
-{% block auth_content %}
-<div class="text-center mb-4">
-    <i class="fas fa-user-graduate fa-3x text-primary mb-3"></i>
-    <h2>Student Portal</h2>
-    <p class="text-muted">Enter your roll number to check your attendance</p>
-</div>
-
-<form method="get" class="mb-4">
-    <div class="input-group input-group-lg">
-        <span class="input-group-text"><i class="fas fa-search"></i></span>
-        <input type="text" name="roll_number" class="form-control" 
-               placeholder="Enter your roll number (e.g., CSE001)" 
-               value="{{ roll_number }}" autofocus>
-        <button type="submit" class="btn btn-primary">
-            <i class="fas fa-check me-1"></i> Check
-        </button>
-    </div>
-</form>
-
-{% if not roll_number %}
-<div class="alert alert-info">
-    <i class="fas fa-info-circle me-2"></i> Enter your roll number above to check your attendance.
-</div>
-{% endif %}
-
-{% if error %}
-<div class="alert alert-danger">
-    <i class="fas fa-exclamation-circle me-2"></i> {{ error }}
-</div>
-{% endif %}
-
-{% if student %}
-<div class="card mb-4">
-    <div class="card-header bg-primary text-white">
-        <h5 class="mb-0">
-            <i class="fas fa-user me-2"></i> {{ student.get_full_name }}
-        </h5>
-    </div>
-    <div class="card-body">
-        <div class="row">
-            <div class="col-md-6">
-                <p class="mb-1"><strong>Roll Number:</strong> {{ student.roll_number }}</p>
-                <p class="mb-1"><strong>Registration:</strong> {{ student.registration_number }}</p>
-                <p class="mb-0"><strong>Section:</strong> {{ student.section.name }}</p>
-            </div>
-            <div class="col-md-6">
-                <p class="mb-1"><strong>Branch:</strong> {{ student.section.branch.name }}</p>
-                <p class="mb-1"><strong>Department:</strong> {{ student.section.branch.department.name }}</p>
-                <p class="mb-0"><strong>Semester:</strong> {{ student.section.semester }}</p>
-            </div>
+{% block full_page %}
+<div class="ax-public">
+    {% include 'includes/public_header.html' %}
+    <main class="ax-portal-wrap" id="main-content">
+        <div class="ax-portal-head">
+            <span class="ax-pill"><i class="fas fa-magnifying-glass" aria-hidden="true"></i> Public attendance lookup</span>
+            <h1>Check attendance without logging in</h1>
+            <p>Enter a student's roll number to view their attendance summary, subject records, and recent lecture history.</p>
         </div>
-    </div>
-</div>
 
-<div class="row g-3 mb-4">
-    <div class="col-md-3">
-        <div class="card text-center">
-            <div class="card-body">
-                <div class="h3 text-primary mb-0">{{ total_lectures }}</div>
-                <small class="text-muted">Total Lectures</small>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card text-center">
-            <div class="card-body">
-                <div class="h3 text-success mb-0">{{ present_count }}</div>
-                <small class="text-muted">Present</small>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card text-center">
-            <div class="card-body">
-                <div class="h3 text-warning mb-0">{{ late_count }}</div>
-                <small class="text-muted">Late</small>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card text-center">
-            <div class="card-body">
-                <div class="h3 {% if attendance_rate >= 75 %}text-success{% elif attendance_rate >= 50 %}text-warning{% else %}text-danger{% endif %} mb-0">
-                    {{ attendance_rate }}%
+        <section class="ax-portal-search" aria-label="Student attendance lookup">
+            <form method="get" action="{% url 'students:portal' %}">
+                <div class="ax-search-row">
+                    <div class="ax-field">
+                        <label class="form-label" for="portal_roll_number">Roll number</label>
+                        <input type="text" name="roll_number" id="portal_roll_number" class="form-control"
+                               placeholder="Enter a roll number" value="{{ roll_number }}"
+                               autocomplete="off" autocapitalize="characters" autofocus>
+                    </div>
+                    <button type="submit" class="ax-btn ax-btn-primary">
+                        <i class="fas fa-magnifying-glass" aria-hidden="true"></i> Check attendance
+                    </button>
                 </div>
-                <small class="text-muted">Attendance Rate</small>
+            </form>
+        </section>
+
+        {% if error %}
+        <div class="alert alert-danger mb-4" role="alert">
+            <i class="fas fa-circle-exclamation me-2" aria-hidden="true"></i>{{ error }}
+        </div>
+        {% endif %}
+
+        {% if student %}
+            {% include 'students/_portal_result.html' %}
+        {% elif not roll_number and not error %}
+        <section class="ax-panel">
+            <div class="ax-panel-body">
+                <div class="ax-empty" style="padding-top: 18px;">
+                    <i class="fas fa-id-card" aria-hidden="true"></i>
+                    <p>Enter a roll number to begin</p>
+                    <small>You can also <a href="{% url 'students:student_login' %}">sign in as a student</a> to scan QR codes and view subject-wise progress.</small>
+                </div>
             </div>
-        </div>
-    </div>
-</div>
+        </section>
+        {% endif %}
 
-{% if records %}
-<div class="card">
-    <div class="card-header">
-        <h5 class="mb-0">
-            <i class="fas fa-history me-2"></i> Attendance History
-        </h5>
-    </div>
-    <div class="card-body">
-        <div class="table-responsive">
-            <table class="table table-hover">
-                <thead>
-                    <tr>
-                        <th>Date</th>
-                        <th>Subject</th>
-                        <th>Faculty</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for record in records %}
-                    <tr>
-                        <td>{{ record.lecture.lecture_date|date:"M d, Y" }}</td>
-                        <td>{{ record.lecture.subject.code }} - {{ record.lecture.subject.name }}</td>
-                        <td>{{ record.lecture.faculty.get_full_name }}</td>
-                        <td>
-                            {% if record.status == 'PRESENT' %}
-                                <span class="badge bg-success">Present</span>
-                            {% elif record.status == 'LATE' %}
-                                <span class="badge bg-warning">Late</span>
-                            {% elif record.status == 'ABSENT' %}
-                                <span class="badge bg-danger">Absent</span>
-                            {% else %}
-                                <span class="badge bg-secondary">{{ record.status }}</span>
-                            {% endif %}
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+        <div class="ax-form-help" style="margin-top: 22px; text-align: center;">
+            <i class="fas fa-circle-info" aria-hidden="true"></i>
+            Are you a student? <a href="{% url 'students:student_login' %}">Sign in</a> to scan lecture QR codes and see your own dashboard.
+            Faculty can <a href="{% url 'accounts:login' %}">sign in here</a>.
         </div>
-    </div>
-</div>
-{% else %}
-<div class="alert alert-info">
-    <i class="fas fa-info-circle me-2"></i> No attendance records found for this student.
-</div>
-{% endif %}
-{% endif %}
-
-<div class="text-center mt-4">
-    <a href="{% url 'accounts:login' %}" class="text-decoration-none">
-        <i class="fas fa-sign-in-alt me-1"></i> Faculty Login
-    </a>
+    </main>
+    {% include 'includes/public_footer.html' %}
 </div>
 {% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-lg-8">
-        <div class="card">
-            <div class="card-header text-center">
-                <h5 class="mb-0">
-                    <i class="fas fa-user-graduate me-2"></i> Student Portal
-                </h5>
+<div class="ax-page-head">
+    <div>
+        <p class="ax-eyebrow">Student lookup</p>
+        <h1>Check attendance</h1>
+        <p class="ax-page-sub">Look up a student's attendance by roll number.</p>
+    </div>
+</div>
+
+<section class="ax-portal-search" aria-label="Student attendance lookup">
+    <form method="get" action="{% url 'students:portal' %}">
+        <div class="ax-search-row">
+            <div class="ax-field">
+                <label class="form-label" for="portal_roll_number">Roll number</label>
+                <input type="text" name="roll_number" id="portal_roll_number" class="form-control"
+                       placeholder="Enter a roll number" value="{{ roll_number }}"
+                       autocomplete="off" autocapitalize="characters">
             </div>
-            <div class="card-body">
-                <form method="get" class="mb-4">
-                    <div class="input-group">
-                        <span class="input-group-text"><i class="fas fa-search"></i></span>
-                        <input type="text" name="roll_number" class="form-control" 
-                               placeholder="Enter your roll number (e.g., CSE001)" 
-                               value="{{ roll_number }}" autofocus>
-                        <button type="submit" class="btn btn-primary">
-                            <i class="fas fa-check me-1"></i> Check
-                        </button>
-                    </div>
-                </form>
+            <button type="submit" class="ax-btn ax-btn-primary">
+                <i class="fas fa-magnifying-glass" aria-hidden="true"></i> Check attendance
+            </button>
+        </div>
+    </form>
+</section>
 
-                {% if not roll_number %}
-                <div class="alert alert-info mb-0">
-                    <i class="fas fa-info-circle me-2"></i> Enter your roll number above to check your attendance.
-                </div>
-                {% endif %}
+{% if error %}
+<div class="alert alert-danger mb-4" role="alert">
+    <i class="fas fa-circle-exclamation me-2" aria-hidden="true"></i>{{ error }}
+</div>
+{% endif %}
 
-                {% if error %}
-                <div class="alert alert-danger mb-0">
-                    <i class="fas fa-exclamation-circle me-2"></i> {{ error }}
-                </div>
-                {% endif %}
-
-                {% if student %}
-                <div class="mb-3">
-                    <h5>{{ student.get_full_name }}</h5>
-                    <p class="text-muted mb-1">Roll: {{ student.roll_number }} | Section: {{ student.section.name }} | {{ student.section.branch.department.name }}</p>
-                </div>
-
-                <div class="row g-3 mb-3">
-                    <div class="col-md-3">
-                        <div class="card text-center">
-                            <div class="card-body py-2">
-                                <div class="h4 text-primary mb-0">{{ total_lectures }}</div>
-                                <small class="text-muted">Total</small>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="card text-center">
-                            <div class="card-body py-2">
-                                <div class="h4 text-success mb-0">{{ present_count }}</div>
-                                <small class="text-muted">Present</small>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="card text-center">
-                            <div class="card-body py-2">
-                                <div class="h4 text-warning mb-0">{{ late_count }}</div>
-                                <small class="text-muted">Late</small>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="card text-center">
-                            <div class="card-body py-2">
-                                <div class="h4 {% if attendance_rate >= 75 %}text-success{% elif attendance_rate >= 50 %}text-warning{% else %}text-danger{% endif %} mb-0">
-                                    {{ attendance_rate }}%
-                                </div>
-                                <small class="text-muted">Rate</small>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {% if records %}
-                <div class="table-responsive">
-                    <table class="table table-hover table-sm">
-                        <thead>
-                            <tr>
-                                <th>Date</th>
-                                <th>Subject</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for record in records %}
-                            <tr>
-                                <td>{{ record.lecture.lecture_date|date:"M d, Y" }}</td>
-                                <td>{{ record.lecture.subject.code }}</td>
-                                <td>
-                                    {% if record.status == 'PRESENT' %}
-                                        <span class="badge bg-success">Present</span>
-                                    {% elif record.status == 'LATE' %}
-                                        <span class="badge bg-warning">Late</span>
-                                    {% else %}
-                                        <span class="badge bg-danger">Absent</span>
-                                    {% endif %}
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-                {% endif %}
-                {% endif %}
-            </div>
+{% if student %}
+    {% include 'students/_portal_result.html' %}
+{% elif not roll_number and not error %}
+<div class="ax-panel">
+    <div class="ax-panel-body">
+        <div class="ax-empty">
+            <i class="fas fa-id-card" aria-hidden="true"></i>
+            <p>Enter a roll number to begin</p>
+            <small>Attendance history and totals will appear here.</small>
         </div>
     </div>
 </div>
+{% endif %}
 {% endblock %}

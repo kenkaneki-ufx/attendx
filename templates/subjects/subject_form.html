@@ -46,22 +46,22 @@
             
             <div class="row g-3">
                 <div class="col-md-6">
-                    <label class="form-label">Subject Code <span class="text-danger">*</span></label>
-                    <input type="text" name="code" class="form-control {% if form.code.errors %}is-invalid{% endif %}" value="{{ form.code.value|default:'' }}" required placeholder="e.g., CS401">
+                    <label class="form-label" for="code">Subject Code <span class="text-danger">*</span></label>
+                    <input type="text" name="code" id="code" class="form-control {% if form.code.errors %}is-invalid{% endif %}" value="{{ form.code.value|default:'' }}" required placeholder="e.g., CS401">
                     {% if form.code.errors %}
                     <div class="invalid-feedback">{{ form.code.errors.0 }}</div>
                     {% endif %}
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label">Subject Name <span class="text-danger">*</span></label>
-                    <input type="text" name="name" class="form-control {% if form.name.errors %}is-invalid{% endif %}" value="{{ form.name.value|default:'' }}" required>
+                    <label class="form-label" for="name">Subject Name <span class="text-danger">*</span></label>
+                    <input type="text" name="name" id="name" class="form-control {% if form.name.errors %}is-invalid{% endif %}" value="{{ form.name.value|default:'' }}" required>
                     {% if form.name.errors %}
                     <div class="invalid-feedback">{{ form.name.errors.0 }}</div>
                     {% endif %}
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label">Department <span class="text-danger">*</span></label>
-                    <select name="department" class="form-select {% if form.department.errors %}is-invalid{% endif %}" required>
+                    <label class="form-label" for="department">Department <span class="text-danger">*</span></label>
+                    <select name="department" id="department" class="form-select {% if form.department.errors %}is-invalid{% endif %}" required>
                         <option value="">-- Select Department --</option>
                         {% for dept in departments %}
                         <option value="{{ dept.pk }}" {% if form.department.value == dept.pk|stringformat:"d" %}selected{% endif %}>{{ dept.name }}</option>
@@ -72,8 +72,8 @@
                     {% endif %}
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label">Semester <span class="text-danger">*</span></label>
-                    <select name="semester" class="form-select {% if form.semester.errors %}is-invalid{% endif %}" required>
+                    <label class="form-label" for="semester">Semester <span class="text-danger">*</span></label>
+                    <select name="semester" id="semester" class="form-select {% if form.semester.errors %}is-invalid{% endif %}" required>
                         <option value="">--</option>
                         {% for sem in semester_choices %}
                         <option value="{{ sem }}" {% if form.semester.value == sem %}selected{% endif %}>Sem {{ sem }}</option>
@@ -84,12 +84,12 @@
                     {% endif %}
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label">Credits</label>
-                    <input type="number" name="credits" class="form-control" value="{{ form.credits.value|default:'3' }}" min="1" max="6">
+                    <label class="form-label" for="credits">Credits</label>
+                    <input type="number" name="credits" id="credits" class="form-control" value="{{ form.credits.value|default:'3' }}" min="1" max="6">
                 </div>
                 <div class="col-12">
-                    <label class="form-label">Description</label>
-                    <textarea name="description" class="form-control" rows="3">{{ form.description.value|default:'' }}</textarea>
+                    <label class="form-label" for="description">Description</label>
+                    <textarea name="description" id="description" class="form-control" rows="3">{{ form.description.value|default:'' }}</textarea>
                 </div>
                 <div class="col-md-6">
                     <div class="form-check form-switch mt-4">

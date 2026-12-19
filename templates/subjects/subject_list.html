@@ -32,15 +32,15 @@
     <div class="card-body">
         <form method="get" class="row g-3 align-items-end">
             <div class="col-md-3">
-                <label class="form-label small text-muted">Search</label>
+                <label class="form-label small text-muted" for="subjectSearch">Search</label>
                 <div class="search-wrapper">
                     <i class="fas fa-search"></i>
-                    <input type="text" name="search" class="form-control search-box" placeholder="Name or code..." value="{{ search }}">
+                    <input type="text" name="search" id="subjectSearch" class="form-control search-box" placeholder="Name or code..." value="{{ search }}">
                 </div>
             </div>
             <div class="col-md-2">
-                <label class="form-label small text-muted">Department</label>
-                <select name="department" class="form-select">
+                <label class="form-label small text-muted" for="subjectDepartment">Department</label>
+                <select name="department" id="subjectDepartment" class="form-select">
                     <option value="">All</option>
                     {% for dept in departments %}
                     <option value="{{ dept.pk }}" {% if department_filter == dept.pk|stringformat:"d" %}selected{% endif %}>{{ dept.name }}</option>
@@ -48,8 +48,8 @@
                 </select>
             </div>
             <div class="col-md-2">
-                <label class="form-label small text-muted">Semester</label>
-                <select name="semester" class="form-select">
+                <label class="form-label small text-muted" for="subjectSemester">Semester</label>
+                <select name="semester" id="subjectSemester" class="form-select">
                     <option value="">All</option>
                     {% for sem in semester_choices %}
                     <option value="{{ sem }}" {% if semester_filter == sem|stringformat:"d" %}selected{% endif %}>Sem {{ sem }}</option>
@@ -57,15 +57,15 @@
                 </select>
             </div>
             <div class="col-md-2">
-                <label class="form-label small text-muted">Status</label>
-                <select name="status" class="form-select">
+                <label class="form-label small text-muted" for="subjectStatus">Status</label>
+                <select name="status" id="subjectStatus" class="form-select">
                     <option value="">All</option>
                     <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
                     <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Inactive</option>
                 </select>
             </div>
             <div class="col-md-1">
-                <button type="submit" class="btn btn-outline-primary w-100"><i class="fas fa-filter"></i></button>
+                <button type="submit" class="btn btn-outline-primary w-100" aria-label="Apply filters" title="Apply filters"><i class="fas fa-filter" aria-hidden="true"></i></button>
             </div>
         </form>
     </div>

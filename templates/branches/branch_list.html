@@ -29,15 +29,15 @@
     <div class="card-body">
         <form method="get" class="row g-3 align-items-end">
             <div class="col-md-4">
-                <label class="form-label small text-muted">Search</label>
+                <label class="form-label small text-muted" for="branchSearch">Search</label>
                 <div class="search-wrapper">
                     <i class="fas fa-search"></i>
-                    <input type="text" name="search" class="form-control search-box" placeholder="Name or code..." value="{{ search }}">
+                    <input type="text" name="search" id="branchSearch" class="form-control search-box" placeholder="Name or code..." value="{{ search }}">
                 </div>
             </div>
             <div class="col-md-3">
-                <label class="form-label small text-muted">Department</label>
-                <select name="department" class="form-select">
+                <label class="form-label small text-muted" for="branchDepartment">Department</label>
+                <select name="department" id="branchDepartment" class="form-select">
                     <option value="">All Departments</option>
                     {% for dept in departments %}
                     <option value="{{ dept.pk }}" {% if department_filter == dept.pk|stringformat:"d" %}selected{% endif %}>{{ dept.name }}</option>
@@ -45,8 +45,8 @@
                 </select>
             </div>
             <div class="col-md-3">
-                <label class="form-label small text-muted">Status</label>
-                <select name="status" class="form-select">
+                <label class="form-label small text-muted" for="branchStatus">Status</label>
+                <select name="status" id="branchStatus" class="form-select">
                     <option value="">All Status</option>
                     <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
                     <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Inactive</option>

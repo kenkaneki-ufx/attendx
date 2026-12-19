@@ -31,9 +31,9 @@
                             <label for="section_id" class="form-label">Section</label>
                             <select name="section_id" id="section_id" class="form-select" required>
                                 <option value="">Select a section...</option>
-                                {% for assignment in assignments %}
-                                <option value="{{ assignment.section.pk }}">
-                                    {{ assignment.section.name }} (Sem {{ assignment.section.semester }})
+                                {% for section in sections %}
+                                <option value="{{ section.pk }}">
+                                    {{ section.name }} (Sem {{ section.semester }})
                                 </option>
                                 {% endfor %}
                             </select>

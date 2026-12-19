@@ -46,17 +46,17 @@
             
             <div class="row g-3">
                 <div class="col-md-6">
-                    <label class="form-label">Department Name <span class="text-danger">*</span></label>
-                    <input type="text" name="name" class="form-control" value="{{ form.name.value|default:'' }}" required>
+                    <label class="form-label" for="name">Department Name <span class="text-danger">*</span></label>
+                    <input type="text" name="name" id="name" class="form-control" value="{{ form.name.value|default:'' }}" required>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label">Department Code <span class="text-danger">*</span></label>
-                    <input type="text" name="code" class="form-control" value="{{ form.code.value|default:'' }}" required>
+                    <label class="form-label" for="code">Department Code <span class="text-danger">*</span></label>
+                    <input type="text" name="code" id="code" class="form-control" value="{{ form.code.value|default:'' }}" required>
                     <div class="form-text">Unique identifier (e.g., CSE, ECE)</div>
                 </div>
                 <div class="col-12">
-                    <label class="form-label">Description</label>
-                    <textarea name="description" class="form-control" rows="3">{{ form.description.value|default:'' }}</textarea>
+                    <label class="form-label" for="description">Description</label>
+                    <textarea name="description" id="description" class="form-control" rows="3">{{ form.description.value|default:'' }}</textarea>
                 </div>
                 <div class="col-md-6">
                     <div class="form-check form-switch mt-4">

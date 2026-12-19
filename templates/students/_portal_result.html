@@ -1,0 +1,105 @@
+<div class="ax-portal-result">
+    <section class="ax-panel" aria-label="Student details">
+        <div class="ax-panel-body">
+            <div class="ax-identity-strip">
+                <span class="ax-avatar" aria-hidden="true">{{ student.first_name|slice:":1"|upper }}{{ student.last_name|slice:":1"|upper }}</span>
+                <div>
+                    <h2>{{ student.get_full_name }}</h2>
+                    <p>Roll number {{ student.roll_number }}{% if student.registration_number %} · Registration {{ student.registration_number }}{% endif %}</p>
+                </div>
+            </div>
+            <div class="ax-info-pills">
+                <span><strong>Section:</strong> {{ student.section.name }}</span>
+                <span><strong>Branch:</strong> {{ student.section.branch.name }}</span>
+                <span><strong>Department:</strong> {{ student.section.branch.department.name }}</span>
+                <span><strong>Semester:</strong> {{ student.section.semester }}</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="ax-stats-grid">
+        <div class="ax-stat-card">
+            <div class="ax-stat-top">
+                <p class="ax-stat-label">Total lectures</p>
+                <span class="ax-icon-tile" aria-hidden="true"><i class="fas fa-calendar-check"></i></span>
+            </div>
+            <p class="ax-stat-value">{{ total_lectures }}</p>
+            <p class="ax-stat-hint">Recorded lectures</p>
+        </div>
+        <div class="ax-stat-card">
+            <div class="ax-stat-top">
+                <p class="ax-stat-label">Present</p>
+                <span class="ax-icon-tile is-success" aria-hidden="true"><i class="fas fa-check"></i></span>
+            </div>
+            <p class="ax-stat-value">{{ present_count }}</p>
+            <p class="ax-stat-hint">Marked present</p>
+        </div>
+        <div class="ax-stat-card">
+            <div class="ax-stat-top">
+                <p class="ax-stat-label">Late</p>
+                <span class="ax-icon-tile is-warning" aria-hidden="true"><i class="fas fa-clock"></i></span>
+            </div>
+            <p class="ax-stat-value">{{ late_count }}</p>
+            <p class="ax-stat-hint">{{ absent_count }} absent</p>
+        </div>
+        <div class="ax-stat-card">
+            <div class="ax-stat-top">
+                <p class="ax-stat-label">Attendance rate</p>
+                <span class="ax-icon-tile {% if attendance_rate >= 75 %}is-success{% elif attendance_rate >= 60 %}is-warning{% else %}is-danger{% endif %}" aria-hidden="true"><i class="fas fa-percent"></i></span>
+            </div>
+            <p class="ax-stat-value">{{ attendance_rate }}%</p>
+            <p class="ax-stat-hint">Based on present lectures</p>
+        </div>
+    </div>
+
+    <section class="ax-panel" aria-labelledby="portal-history-title">
+        <div class="ax-panel-head">
+            <h2 id="portal-history-title"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i> Attendance history</h2>
+            <span class="ax-badge ax-badge-neutral">{{ records|length }} record{{ records|length|pluralize }}</span>
+        </div>
+        {% if records %}
+        <div class="ax-panel-body ax-panel-body-tight">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Date</th>
+                            <th scope="col">Subject</th>
+                            <th scope="col">Faculty</th>
+                            <th scope="col">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in records %}
+                        <tr>
+                            <td>{{ record.lecture.lecture_date|date:"M d, Y" }}</td>
+                            <td><strong>{{ record.lecture.subject.code }}</strong> — {{ record.lecture.subject.name }}</td>
+                            <td>{{ record.lecture.faculty.get_full_name }}</td>
+                            <td>
+                                {% if record.status == 'PRESENT' %}
+                                    <span class="ax-badge ax-badge-success">Present</span>
+                                {% elif record.status == 'LATE' %}
+                                    <span class="ax-badge ax-badge-warning">Late</span>
+                                {% elif record.status == 'ABSENT' %}
+                                    <span class="ax-badge ax-badge-danger">Absent</span>
+                                {% else %}
+                                    <span class="ax-badge ax-badge-neutral">{{ record.status }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+        <div class="ax-panel-body">
+            <div class="ax-empty">
+                <i class="fas fa-calendar-xmark" aria-hidden="true"></i>
+                <p>No attendance records yet</p>
+                <small>Records will appear here after lectures are held and attendance is marked.</small>
+            </div>
+        </div>
+        {% endif %}
+    </section>
+</div>

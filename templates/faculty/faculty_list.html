@@ -206,16 +206,16 @@
     <div class="card-body">
         <form method="get" class="row g-3 align-items-end filter-form">
             <div class="col-md-5">
-                <label class="form-label small text-muted">Search</label>
+                <label class="form-label small text-muted" for="facultySearch">Search</label>
                 <div class="search-wrapper">
                     <i class="fas fa-search"></i>
-                    <input type="text" name="search" class="form-control search-box" 
+                    <input type="text" name="search" id="facultySearch" class="form-control search-box" 
                            placeholder="Name, email, username, employee ID..." value="{{ search }}">
                 </div>
             </div>
             <div class="col-md-3">
-                <label class="form-label small text-muted">Status</label>
-                <select name="status" class="form-select">
+                <label class="form-label small text-muted" for="facultyStatus">Status</label>
+                <select name="status" id="facultyStatus" class="form-select">
                     <option value="">All Status</option>
                     <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
                     <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Inactive</option>
@@ -223,8 +223,8 @@
                 </select>
             </div>
             <div class="col-md-3">
-                <label class="form-label small text-muted">Department</label>
-                <select name="department" class="form-select">
+                <label class="form-label small text-muted" for="facultyDepartment">Department</label>
+                <select name="department" id="facultyDepartment" class="form-select">
                     <option value="">All Departments</option>
                     {% for dept in departments %}
                     <option value="{{ dept.pk }}" {% if department_filter == dept.pk|stringformat:"d" %}selected{% endif %}>
@@ -435,14 +435,14 @@
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
         <!-- Items per page -->
         <div class="d-flex align-items-center gap-2">
-            <label class="text-muted small">Show</label>
+            <label class="text-muted small" for="perPageSelect">Show</label>
             <select id="perPageSelect" class="form-select form-select-sm" style="width: auto;">
                 <option value="10" {% if paginate_by == 10 %}selected{% endif %}>10</option>
                 <option value="20" {% if paginate_by == 20 %}selected{% endif %}>20</option>
                 <option value="50" {% if paginate_by == 50 %}selected{% endif %}>50</option>
                 <option value="100" {% if paginate_by == 100 %}selected{% endif %}>100</option>
             </select>
-            <label class="text-muted small">per page</label>
+            <span class="text-muted small">per page</span>
         </div>
 
         <!-- Page navigation -->

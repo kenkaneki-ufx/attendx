@@ -17,6 +17,16 @@ class HomeView(TemplateView):
         return super().dispatch(request, *args, **kwargs)
 
 
+class AccessView(TemplateView):
+    """Role selector for users entering the existing sign-in flows."""
+    template_name = 'core/access.html'
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            return redirect('dashboard:faculty_dashboard')
+        return super().dispatch(request, *args, **kwargs)
+
+
 class DashboardRedirectView(LoginRequiredMixin, TemplateView):
     """Redirect to the appropriate dashboard based on user role."""
     login_url = '/accounts/login/'

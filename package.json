@@ -1,0 +1,24 @@
+{
+  "name": "attendx",
+  "version": "1.0.0",
+  "description": "College mini project. Attendance for lectures, marked by scanning a QR code with your phone — instead of someone calling out sixty names and marking a register.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kenkaneki-ufx/attendx.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/kenkaneki-ufx/attendx/issues"
+  },
+  "homepage": "https://github.com/kenkaneki-ufx/attendx#readme",
+  "dependencies": {
+    "playwright-core": "^1.65.1"
+  }
+}

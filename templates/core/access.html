@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign in to AttendX{% endblock %}
+
+{% block full_page %}
+<div class="ax-public ax-access-page">
+    {% include 'includes/public_header.html' %}
+    <main id="main-content" class="ax-access-main">
+        <section class="ax-access-card" aria-labelledby="access-title">
+            <span class="ax-pill">AttendX account</span>
+            <h1 id="access-title">Sign in to continue</h1>
+            <p>Choose the account you use for AttendX.</p>
+            <div class="ax-access-options">
+                <a class="ax-access-option" href="{% url 'accounts:login' %}">
+                    <span class="ax-icon-tile" aria-hidden="true"><i class="fas fa-chalkboard-teacher"></i></span>
+                    <span><strong>Faculty</strong><small>Manage lectures and attendance</small></span>
+                    <i class="fas fa-arrow-right ax-access-arrow" aria-hidden="true"></i>
+                </a>
+                <a class="ax-access-option" href="{% url 'students:student_login' %}">
+                    <span class="ax-icon-tile" aria-hidden="true"><i class="fas fa-user-graduate"></i></span>
+                    <span><strong>Student</strong><small>View attendance and scan a class QR code</small></span>
+                    <i class="fas fa-arrow-right ax-access-arrow" aria-hidden="true"></i>
+                </a>
+            </div>
+            <p class="ax-access-note">New to AttendX? Your faculty or department office provides student accounts.</p>
+            <a class="ax-access-back" href="{% url 'core:home' %}"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to home</a>
+        </section>
+    </main>
+    {% include 'includes/public_footer.html' %}
+</div>
+{% endblock %}

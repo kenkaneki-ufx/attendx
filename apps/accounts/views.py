@@ -35,7 +35,8 @@ class FacultyLoginView(LoginView):
     redirect_authenticated_user = True
 
     def get_success_url(self):
-        return reverse_lazy('dashboard:faculty_dashboard')
+        # Preserve a safe ?next= destination while keeping the dashboard default.
+        return self.get_redirect_url() or reverse_lazy('dashboard:faculty_dashboard')
 
     @staticmethod
     def _client_ip(request):

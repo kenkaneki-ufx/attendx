@@ -46,8 +46,8 @@
             
             <div class="row g-3">
                 <div class="col-md-6">
-                    <label class="form-label">Department <span class="text-danger">*</span></label>
-                    <select name="department" class="form-select {% if form.department.errors %}is-invalid{% endif %}" required>
+                    <label class="form-label" for="department">Department <span class="text-danger">*</span></label>
+                    <select name="department" id="department" class="form-select {% if form.department.errors %}is-invalid{% endif %}" required>
                         <option value="">-- Select Department --</option>
                         {% for dept in departments %}
                         <option value="{{ dept.pk }}" {% if form.department.value == dept.pk|stringformat:"d" %}selected{% endif %}>{{ dept.name }}</option>
@@ -56,13 +56,13 @@
                     {% if form.department.errors %}<div class="invalid-feedback">{{ form.department.errors.0 }}</div>{% endif %}
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label">Branch Name <span class="text-danger">*</span></label>
-                    <input type="text" name="name" class="form-control {% if form.name.errors %}is-invalid{% endif %}" value="{{ form.name.value|default:'' }}" required>
+                    <label class="form-label" for="name">Branch Name <span class="text-danger">*</span></label>
+                    <input type="text" name="name" id="name" class="form-control {% if form.name.errors %}is-invalid{% endif %}" value="{{ form.name.value|default:'' }}" required>
                     {% if form.name.errors %}<div class="invalid-feedback">{{ form.name.errors.0 }}</div>{% endif %}
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label">Branch Code <span class="text-danger">*</span></label>
-                    <input type="text" name="code" class="form-control {% if form.code.errors %}is-invalid{% endif %}" value="{{ form.code.value|default:'' }}" required>
+                    <label class="form-label" for="code">Branch Code <span class="text-danger">*</span></label>
+                    <input type="text" name="code" id="code" class="form-control {% if form.code.errors %}is-invalid{% endif %}" value="{{ form.code.value|default:'' }}" required>
                     {% if form.code.errors %}<div class="invalid-feedback">{{ form.code.errors.0 }}</div>{% endif %}
                     <div class="form-text">Unique within department (e.g., CS, IT)</div>
                 </div>

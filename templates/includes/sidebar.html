@@ -1,93 +1,142 @@
-<div class="sidebar" id="sidebar">
-    <div class="sidebar-header">
-        <div class="user-info">
-            <div class="user-avatar">
-                <i class="fas fa-user-circle"></i>
-            </div>
-            <div class="user-details">
-                <span class="user-name">{{ user.get_full_name|default:user.username }}</span>
-                <span class="user-role">{% if user.is_admin %}Administrator{% else %}Faculty{% endif %}</span>
-            </div>
-        </div>
+{% with url_name=request.resolver_match.url_name %}
+<aside class="ax-sidebar" id="axSidebar" aria-label="Primary navigation">
+    <div class="ax-sidebar-head">
+        {% if request.session.is_student %}
+        <a class="ax-brand" href="{% url 'students:student_dashboard' %}" aria-label="AttendX student dashboard">
+            <span class="ax-brand-mark" aria-hidden="true"><i class="fas fa-qrcode"></i></span>
+            <span class="ax-brand-text">Attend<span>X</span></span>
+        </a>
+        {% else %}
+        <a class="ax-brand" href="{% url 'dashboard:faculty_dashboard' %}" aria-label="AttendX dashboard">
+            <span class="ax-brand-mark" aria-hidden="true"><i class="fas fa-qrcode"></i></span>
+            <span class="ax-brand-text">Attend<span>X</span></span>
+        </a>
+        {% endif %}
+        <button type="button" class="ax-sidebar-close" id="axSidebarClose" aria-label="Close navigation">
+            <i class="fas fa-times" aria-hidden="true"></i>
+        </button>
     </div>
-    
-    <nav class="sidebar-nav">
-        <ul class="nav flex-column">
-            <li class="nav-item">
-                <a class="nav-link {% if request.resolver_match.url_name == 'faculty_dashboard' %}active{% endif %}" 
-                   href="{% url 'dashboard:faculty_dashboard' %}">
-                    <i class="fas fa-tachometer-alt"></i>
-                    <span>Dashboard</span>
-                </a>
-            </li>
-            
-            <li class="nav-item">
-                <a class="nav-link {% if request.resolver_match.url_name == 'start_lecture' %}active{% endif %}" 
-                   href="{% url 'lectures:start_lecture' %}">
-                    <i class="fas fa-play-circle"></i>
-                    <span>Start Lecture</span>
-                </a>
-            </li>
-            
-            <li class="nav-item">
-                <a class="nav-link {% if request.resolver_match.url_name == 'generate' %}active{% endif %}"
-                   href="{% url 'qr_codes:generate' %}">
-                    <i class="fas fa-qrcode"></i>
-                    <span>Generate QR</span>
-                </a>
-            </li>
-            
-            <li class="nav-item">
-                <a class="nav-link {% if request.resolver_match.url_name == 'live_attendance' %}active{% endif %}"
-                   href="{% url 'attendance:live_attendance' %}">
-                    <i class="fas fa-users"></i>
-                    <span>Live Attendance</span>
-                </a>
-            </li>
-            
-            <li class="nav-item">
-                <a class="nav-link {% if request.resolver_match.url_name == 'assigned_subjects' %}active{% endif %}"
-                   href="{% url 'subjects:assigned_subjects' %}">
-                    <i class="fas fa-book"></i>
-                    <span>My Subjects</span>
-                </a>
-            </li>
-            
-            <li class="nav-item">
-                <a class="nav-link {% if request.resolver_match.url_name == 'lecture_list' %}active{% endif %}"
-                   href="{% url 'lectures:lecture_list' %}">
-                    <i class="fas fa-history"></i>
-                    <span>Lecture History</span>
-                </a>
-            </li>
 
-            {% if user.is_admin %}
-            <li class="nav-item">
-                <div class="nav-link-section-title">Administration</div>
-            </li>
-            
-            <li class="nav-item">
-                <a class="nav-link {% if request.resolver_match.url_name == 'faculty_list' or request.resolver_match.url_name == 'faculty_create' or request.resolver_match.url_name == 'faculty_edit' %}active{% endif %}"
-                   href="{% url 'faculty:faculty_list' %}">
-                    <i class="fas fa-user-tie"></i>
-                    <span>Faculty</span>
-                </a>
-            </li>
-            
-            <li class="nav-item">
-                <a class="nav-link {% if request.resolver_match.url_name == 'assignments' %}active{% endif %}"
-                   href="{% url 'faculty:assignments' %}">
-                    <i class="fas fa-link"></i>
-                    <span>Assignments</span>
-                </a>
-            </li>
-            {% endif %}
-        </ul>
+    {% if request.session.is_student %}
+    <div class="ax-identity">
+        <span class="ax-avatar" aria-hidden="true">{{ request.session.student_name|slice:":1"|default:"S" }}</span>
+        <span class="ax-identity-text">
+            <span class="ax-identity-name">{{ request.session.student_name|default:"Student" }}</span>
+            <span class="ax-identity-role">{{ request.session.student_roll|default:"Student account" }}</span>
+        </span>
+    </div>
+    <nav class="ax-nav" aria-label="Student sections">
+        <div class="ax-nav-group">
+            <p class="ax-nav-label">My attendance</p>
+            <a class="ax-nav-link active" href="{% url 'students:student_dashboard' %}#overview" data-section="#overview" aria-current="true">
+                <i class="fas fa-gauge-high" aria-hidden="true"></i><span>Overview</span>
+            </a>
+            <a class="ax-nav-link" href="{% url 'students:student_dashboard' %}#scan" data-section="#scan">
+                <i class="fas fa-qrcode" aria-hidden="true"></i><span>Scan QR code</span>
+            </a>
+            <a class="ax-nav-link" href="{% url 'students:student_dashboard' %}#subjects" data-section="#subjects">
+                <i class="fas fa-book" aria-hidden="true"></i><span>Subjects</span>
+            </a>
+            <a class="ax-nav-link" href="{% url 'students:student_dashboard' %}#history" data-section="#history">
+                <i class="fas fa-clock-rotate-left" aria-hidden="true"></i><span>History</span>
+            </a>
+        </div>
+        <div class="ax-nav-group">
+            <p class="ax-nav-label">More</p>
+            <a class="ax-nav-link" href="{% url 'students:portal' %}">
+                <i class="fas fa-magnifying-glass" aria-hidden="true"></i><span>Attendance lookup</span>
+            </a>
+            <a class="ax-nav-link" href="{% url 'students:student_logout' %}">
+                <i class="fas fa-arrow-right-from-bracket" aria-hidden="true"></i><span>Sign out</span>
+            </a>
+        </div>
     </nav>
-    
-    <div class="sidebar-footer">
-        <div class="version-info">
-            <small>AttendX v1.0.0</small>
+    {% else %}
+    <div class="ax-identity">
+        <span class="ax-avatar" aria-hidden="true">{{ user.first_name|first|default:"F" }}{{ user.last_name|first|default:"" }}</span>
+        <span class="ax-identity-text">
+            <span class="ax-identity-name">{{ user.get_full_name|default:user.username }}</span>
+            <span class="ax-identity-role">{% if user.is_admin %}Administrator{% else %}Faculty{% endif %}{% if user.employee_id %} · {{ user.employee_id }}{% endif %}</span>
+        </span>
+    </div>
+    <nav class="ax-nav" aria-label="Faculty navigation">
+        <div class="ax-nav-group">
+            <p class="ax-nav-label">Overview</p>
+            <a class="ax-nav-link {% if url_name == 'faculty_dashboard' %}active{% endif %}"
+               href="{% url 'dashboard:faculty_dashboard' %}" {% if url_name == 'faculty_dashboard' %}aria-current="page"{% endif %}>
+                <i class="fas fa-gauge-high" aria-hidden="true"></i><span>Dashboard</span>
+            </a>
+        </div>
+
+        <div class="ax-nav-group">
+            <p class="ax-nav-label">Lectures &amp; QR</p>
+            <a class="ax-nav-link {% if url_name == 'start_lecture' or url_name == 'active_lecture' %}active{% endif %}"
+               href="{% url 'lectures:start_lecture' %}" {% if url_name == 'start_lecture' or url_name == 'active_lecture' %}aria-current="page"{% endif %}>
+                <i class="fas fa-circle-play" aria-hidden="true"></i><span>Start lecture</span>
+            </a>
+            <a class="ax-nav-link {% if url_name == 'generate' or url_name == 'display' %}active{% endif %}"
+               href="{% url 'qr_codes:generate' %}" {% if url_name == 'generate' or url_name == 'display' %}aria-current="page"{% endif %}>
+                <i class="fas fa-qrcode" aria-hidden="true"></i><span>Generate QR</span>
+            </a>
+            <a class="ax-nav-link {% if url_name == 'lecture_list' %}active{% endif %}"
+               href="{% url 'lectures:lecture_list' %}" {% if url_name == 'lecture_list' %}aria-current="page"{% endif %}>
+                <i class="fas fa-clock-rotate-left" aria-hidden="true"></i><span>Lecture history</span>
+            </a>
+        </div>
+
+        <div class="ax-nav-group">
+            <p class="ax-nav-label">Attendance</p>
+            <a class="ax-nav-link {% if url_name == 'live_attendance' %}active{% endif %}"
+               href="{% url 'attendance:live_attendance' %}" {% if url_name == 'live_attendance' %}aria-current="page"{% endif %}>
+                <i class="fas fa-users-viewfinder" aria-hidden="true"></i><span>Live attendance</span>
+            </a>
+            <a class="ax-nav-link {% if url_name == 'attendance_history' %}active{% endif %}"
+               href="{% url 'attendance:attendance_history' %}" {% if url_name == 'attendance_history' %}aria-current="page"{% endif %}>
+                <i class="fas fa-chart-column" aria-hidden="true"></i><span>Attendance history</span>
+            </a>
+        </div>
+
+        <div class="ax-nav-group">
+            <p class="ax-nav-label">Academic Setup</p>
+            <a class="ax-nav-link {% if url_name == 'assigned_subjects' %}active{% endif %}"
+               href="{% url 'subjects:assigned_subjects' %}" {% if url_name == 'assigned_subjects' %}aria-current="page"{% endif %}>
+                <i class="fas fa-book-open" aria-hidden="true"></i><span>My subjects</span>
+            </a>
+            {% if user.is_admin %}
+            <a class="ax-nav-link {% if url_name == 'department_list' or url_name == 'department_create' or url_name == 'department_edit' %}active{% endif %}"
+               href="{% url 'departments:department_list' %}" {% if url_name == 'department_list' or url_name == 'department_create' or url_name == 'department_edit' %}aria-current="page"{% endif %}>
+                <i class="fas fa-building" aria-hidden="true"></i><span>Departments</span>
+            </a>
+            <a class="ax-nav-link {% if url_name == 'branch_list' or url_name == 'branch_create' or url_name == 'branch_edit' %}active{% endif %}"
+               href="{% url 'branches:branch_list' %}" {% if url_name == 'branch_list' or url_name == 'branch_create' or url_name == 'branch_edit' %}aria-current="page"{% endif %}>
+                <i class="fas fa-sitemap" aria-hidden="true"></i><span>Branches</span>
+            </a>
+            <a class="ax-nav-link {% if url_name == 'section_list' or url_name == 'section_create' or url_name == 'section_edit' %}active{% endif %}"
+               href="{% url 'sections:section_list' %}" {% if url_name == 'section_list' or url_name == 'section_create' or url_name == 'section_edit' %}aria-current="page"{% endif %}>
+                <i class="fas fa-layer-group" aria-hidden="true"></i><span>Sections</span>
+            </a>
+            <a class="ax-nav-link {% if url_name == 'subject_list' or url_name == 'subject_create' or url_name == 'subject_edit' %}active{% endif %}"
+               href="{% url 'subjects:subject_list' %}" {% if url_name == 'subject_list' or url_name == 'subject_create' or url_name == 'subject_edit' %}aria-current="page"{% endif %}>
+                <i class="fas fa-book" aria-hidden="true"></i><span>Subjects</span>
+            </a>
+            <a class="ax-nav-link {% if url_name == 'faculty_list' or url_name == 'faculty_create' or url_name == 'faculty_edit' %}active{% endif %}"
+               href="{% url 'faculty:faculty_list' %}" {% if url_name == 'faculty_list' or url_name == 'faculty_create' or url_name == 'faculty_edit' %}aria-current="page"{% endif %}>
+                <i class="fas fa-chalkboard-user" aria-hidden="true"></i><span>Faculty</span>
+            </a>
+            <a class="ax-nav-link {% if url_name == 'assignments' or url_name == 'create_assignment' or url_name == 'delete_assignment' %}active{% endif %}"
+               href="{% url 'faculty:assignments' %}" {% if url_name == 'assignments' or url_name == 'create_assignment' or url_name == 'delete_assignment' %}aria-current="page"{% endif %}>
+                <i class="fas fa-link" aria-hidden="true"></i><span>Assignments</span>
+            </a>
+            {% endif %}
+        </div>
+    </nav>
+    {% endif %}
+
+    <div class="ax-sidebar-foot">
+        <div class="ax-sidebar-foot-row">
+            <span>AttendX v1.0.0</span>
+            <a href="{% url 'students:portal' %}">Attendance lookup</a>
         </div>
     </div>
-</div>
+</aside>
+{% endwith %}
