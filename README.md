@@ -23,39 +23,6 @@ A few things I added because college WiFi is what it is:
 
 Django 5 with SQLite, Bootstrap 5 templates, `qrcode` + Pillow for the codes.
 
-## Running it locally
-
-```bash
-git clone https://github.com/kenkaneki-ufx/attendx.git
-cd AttendX
-
-python -m venv venv
-venv\Scripts\activate          # Windows; on Linux/mac: source venv/bin/activate
-
-pip install -r requirements.txt
-
-python manage.py migrate
-python manage.py createsuperuser
-python manage.py runserver
-```
-
-Then open http://127.0.0.1:8000.
-
-There are a couple of seed commands if you want sample AKTU CSE data (departments, branches, sections, subjects):
-
-```bash
-python manage.py seedaktu       # run this first
-python manage.py seedfaculty
-```
-
-## Where things live
-
-- `apps/` — one Django app per concern: accounts (faculty login), students, sections, subjects, lectures, attendance, qr_codes, plus departments/branches for the academic hierarchy and small core/common helpers.
-- `templates/` — Bootstrap HTML.
-- `config/` — settings split into base / development.
-- Logs go to `logs/django.log` (the folder is created automatically).
-
-The data model basically runs Department → Branch → Section → Student, and faculty are assigned to a subject + section for an academic year. Lectures happen against those assignments, and every QR session belongs to one lecture.
 
 ## What I'd add with more time
 
